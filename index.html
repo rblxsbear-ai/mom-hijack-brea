@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f6ef">
+    <title>Quenchly</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+        color: #233b34;
+        background: #f8f6ef;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        --page-gradient: linear-gradient(135deg, #d8f0db 0%, #f5edce 52%, #f8dccc 100%);
+        --ink: #233b34;
+        --muted: #74837c;
+        --green: #477a60;
+        --green-dark: #315a46;
+        --surface: rgba(255, 255, 255, 0.78);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        padding: 38px 20px 50px;
+        background:
+          radial-gradient(ellipse at 92% 10%, rgba(255, 255, 255, .76), transparent 34rem),
+          var(--page-gradient);
+      }
+
+      button { font: inherit; }
+
+      .app {
+        width: min(100%, 990px);
+        margin: 0 auto;
+      }
+
+      .topline {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 27px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--green-dark);
+        font-size: 15px;
+        font-weight: 750;
+        letter-spacing: .01em;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 35px;
+        height: 35px;
+        place-items: center;
+        border-radius: 12px;
+        background: #e2efe2;
+        font-size: 19px;
+      }
+
+      .day-label {
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .hero {
+        position: relative;
+        overflow: hidden;
+        min-height: 268px;
+        padding: 38px 42px;
+        border: 1px solid rgba(255, 255, 255, .8);
+        border-radius: 28px;
+        background: var(--page-gradient);
+        box-shadow: 0 18px 50px rgba(66, 91, 73, .09);
+      }
+
+      .hero::after {
+        position: absolute;
+        top: -75px;
+        right: 6%;
+        width: 290px;
+        height: 290px;
+        border: 1px solid rgba(255, 255, 255, .34);
+        border-radius: 50%;
+        box-shadow: 0 0 0 28px rgba(255, 255, 255, .12), 0 0 0 58px rgba(255, 255, 255, .09);
+        content: "";
+        pointer-events: none;
+      }
+
+      .eyebrow {
+        margin: 0 0 11px;
+        color: #4c775e;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        max-width: 510px;
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(36px, 6vw, 55px);
+        font-weight: 500;
+        letter-spacing: -.045em;
+        line-height: 1.05;
+      }
+
+      .hero-copy {
+        max-width: 410px;
+        margin: 14px 0 0;
+        color: #526c5d;
+        font-size: 15px;
+        line-height: 1.65;
+      }
+
+      .content-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr);
+        gap: 18px;
+        margin-top: 20px;
+      }
+
+      .card {
+        border: 1px solid rgba(45, 70, 56, .07);
+        border-radius: 22px;
+        background: var(--surface);
+        box-shadow: 0 10px 32px rgba(50, 67, 55, .045);
+      }
+
+      .progress-card { padding: 25px 27px 24px; }
+
+      .card-heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      h2 {
+        margin: 0;
+        font-size: 19px;
+        letter-spacing: -.025em;
+      }
+
+      .card-subtitle {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .count-pill {
+        flex: 0 0 auto;
+        padding: 8px 11px;
+        border-radius: 999px;
+        background: #edf4ec;
+        color: var(--green-dark);
+        font-size: 12px;
+        font-weight: 750;
+      }
+
+      .cup-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px 9px;
+        width: min(100%, 360px);
+        margin: 25px auto 23px;
+      }
+
+      .cup {
+        display: grid;
+        min-height: 37px;
+        place-items: center;
+        color: #c9d4cd;
+        line-height: 1;
+        transition: color .2s ease, transform .2s ease;
+      }
+
+      .cup.filled {
+        color: #5c9874;
+        transform: translateY(-2px);
+      }
+
+      .cup svg { width: 27px; height: 30px; }
+      .cup-outline { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      .cup-water { fill: currentColor; opacity: 0; }
+      .cup.filled .cup-water { opacity: .72; }
+
+      .progress-track {
+        overflow: hidden;
+        height: 8px;
+        border-radius: 99px;
+        background: #e9eee9;
+      }
+
+      .progress-fill {
+        width: 0;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #79b58d, #4f8968);
+        transition: width .3s ease;
+      }
+
+      .progress-caption {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 9px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .add-button {
+        display: flex;
+        width: 100%;
+        min-height: 52px;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        margin-top: 21px;
+        padding: 12px 16px;
+        border: 0;
+        border-radius: 14px;
+        background: var(--green);
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 700;
+        transition: background .2s ease, transform .2s ease;
+      }
+
+      .add-button:hover:not(:disabled) { background: var(--green-dark); transform: translateY(-1px); }
+      .add-button:focus-visible, .mode-toggle:focus-visible, .gradient-choice:focus-visible, .close-button:focus-visible, .reminder-add:focus-visible, .later-button:focus-visible { outline: 3px solid #78a98a; outline-offset: 3px; }
+      .add-button:disabled { background: #789381; cursor: default; }
+      .reminder-add:disabled { background: #789381; cursor: default; }
+
+      .side-column { display: grid; align-content: start; gap: 18px; }
+      .reminder-card { padding: 22px; }
+
+      .reminder-status {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 15px;
+        padding: 12px;
+        border-radius: 13px;
+        background: #f3f6f1;
+      }
+
+      .status-dot {
+        width: 9px;
+        height: 9px;
+        flex: 0 0 auto;
+        border-radius: 50%;
+        background: #65a477;
+        box-shadow: 0 0 0 4px rgba(101, 164, 119, .12);
+      }
+
+      .reminder-state { color: #456652; font-size: 13px; font-weight: 700; }
+      .timer-label { margin: 16px 0 3px; color: var(--muted); font-size: 12px; }
+      .timer { font-variant-numeric: tabular-nums; font-size: 30px; font-weight: 700; letter-spacing: -.04em; }
+
+      .mode-toggle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 16px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .mode-toggle input {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--green);
+        cursor: pointer;
+      }
+
+      .mode-note { margin: 8px 0 0 28px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+
+      .notification-button {
+        margin-top: 15px;
+        padding: 9px 12px;
+        border: 1px solid #dce7dc;
+        border-radius: 11px;
+        background: #fff;
+        color: var(--green-dark);
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .notification-button:disabled { color: #78877e; cursor: default; }
+      .notification-button:focus-visible { outline: 3px solid #78a98a; outline-offset: 3px; }
+      .notification-note { margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+
+      .gradient-card { padding: 20px 22px; }
+      .gradient-card h2 { font-size: 16px; }
+      .swatches { display: grid; grid-template-columns: repeat(3, 40px); gap: 10px; margin-top: 15px; }
+
+      .gradient-choice {
+        position: relative;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border: 2px solid white;
+        border-radius: 13px;
+        box-shadow: 0 0 0 1px rgba(34, 57, 43, .12);
+        cursor: pointer;
+      }
+
+      .gradient-choice[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--green-dark); }
+      .gradient-choice[aria-pressed="true"]::after { position: absolute; inset: 0; display: grid; place-items: center; color: #294d38; content: "✓"; font-size: 16px; font-weight: 800; }
+      .gradient-choice[data-gradient="garden"] { background: linear-gradient(135deg, #d8f0db, #f5edce 52%, #f8dccc); }
+      .gradient-choice[data-gradient="ocean"] { background: linear-gradient(135deg, #ccece9, #d9e7fa 55%, #efe0f5); }
+      .gradient-choice[data-gradient="sunset"] { background: linear-gradient(135deg, #ffe3b8, #f8d3c7 55%, #eedcf0); }
+      .gradient-choice[data-gradient="lavender"] { background: linear-gradient(135deg, #e6ddfa, #dce8f6 55%, #d7eee8); }
+      .gradient-choice[data-gradient="rose"] { background: linear-gradient(135deg, #f9dbe2, #f7e3cf 55%, #f3d9ec); }
+      .gradient-choice[data-gradient="citrus"] { background: linear-gradient(135deg, #edf2c5, #fff0c5 55%, #f5d9bb); }
+      .gradient-choice[data-gradient="coastal"] { background: linear-gradient(135deg, #cde7f2, #ccece8 55%, #e3e9f8); }
+      .gradient-choice[data-gradient="meadow"] { background: linear-gradient(135deg, #d7edce, #e7edcc 55%, #f4e3c9); }
+      .gradient-choice[data-gradient="berry"] { background: linear-gradient(135deg, #e8d8f2, #f2d9e6 55%, #d8e6f4); }
+
+      .footer-note {
+        margin: 19px 2px 0;
+        color: #8a958e;
+        font-size: 11px;
+        line-height: 1.55;
+        text-align: center;
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        z-index: 5;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        background: rgba(32, 47, 39, .43);
+        backdrop-filter: blur(5px);
+      }
+
+      .modal-backdrop[hidden] { display: none; }
+      .reminder-modal {
+        position: relative;
+        width: min(100%, 430px);
+        padding: 35px;
+        border: 1px solid rgba(255, 255, 255, .8);
+        border-radius: 25px;
+        background: #fffefa;
+        box-shadow: 0 24px 80px rgba(27, 44, 34, .2);
+        text-align: center;
+      }
+
+      .close-button {
+        position: absolute;
+        top: 13px;
+        right: 14px;
+        display: grid;
+        width: 35px;
+        height: 35px;
+        place-items: center;
+        border: 0;
+        border-radius: 50%;
+        background: #f0f3ee;
+        color: #65756a;
+        cursor: pointer;
+        font-size: 21px;
+      }
+
+      .water-mark {
+        display: grid;
+        width: 62px;
+        height: 62px;
+        place-items: center;
+        margin: 2px auto 17px;
+        border-radius: 21px;
+        background: linear-gradient(145deg, #e2f2e3, #fff1d8);
+        font-size: 31px;
+      }
+
+      .reminder-modal h2 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 29px;
+        font-weight: 500;
+        letter-spacing: -.035em;
+      }
+
+      .reminder-modal p { margin: 10px 0 22px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+      .reminder-add { min-height: 49px; margin: 0; }
+
+      .later-button {
+        margin-top: 13px;
+        padding: 8px 12px;
+        border: 0;
+        background: transparent;
+        color: #68796e;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 650;
+      }
+
+      @media (max-width: 720px) {
+        body { padding: 22px 15px 34px; }
+        .hero { min-height: 240px; padding: 30px 26px; }
+        .hero::after { right: -120px; }
+        .content-grid { grid-template-columns: 1fr; }
+        .side-column { grid-template-columns: 1fr 1fr; }
+      }
+
+      @media (max-width: 470px) {
+        .day-label { max-width: 130px; text-align: right; }
+        .hero { min-height: 225px; padding: 27px 22px; }
+        .progress-card { padding: 22px 19px; }
+        .cup-grid { gap: 9px 5px; }
+        .side-column { grid-template-columns: 1fr; }
+        .reminder-modal { padding: 32px 22px 26px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="topline">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">⌁</span> Quenchly</div>
+        <div class="day-label" id="today-label"></div>
+      </header>
+
+      <section class="hero" aria-labelledby="page-title">
+        <p class="eyebrow">A gentle nudge for you</p>
+        <h1 id="page-title">A little water,<br>a lot of love.</h1>
+        <p class="hero-copy">Small sips add up. Take today one tiny cup at a time, at your own pace.</p>
+      </section>
+
+      <div class="content-grid">
+        <section class="card progress-card" aria-labelledby="goal-title">
+          <div class="card-heading">
+            <div>
+              <h2 id="goal-title">Your daily hydration</h2>
+              <p class="card-subtitle">A little progress is still progress.</p>
+            </div>
+            <span class="count-pill" id="count-pill" aria-live="polite">0 of 15 cups</span>
+          </div>
+
+          <div class="cup-grid" id="cup-grid" role="img" aria-label="0 of 15 cups logged"></div>
+          <div class="progress-track" role="progressbar" aria-label="Daily water goal" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0" id="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="progress-caption"><span id="progress-caption">Just getting started</span><span>Goal: 15 cups</span></div>
+          <button class="add-button" id="add-cup" type="button">＋ I drank one tiny cup of water</button>
+        </section>
+
+        <div class="side-column">
+          <section class="card reminder-card" aria-labelledby="reminder-title">
+            <h2 id="reminder-title">Gentle reminders</h2>
+            <div class="reminder-status">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span class="reminder-state" id="reminder-state">Reminders are on</span>
+            </div>
+            <p class="timer-label">Next little nudge in</p>
+            <div class="timer" id="timer" aria-live="off">00:10</div>
+            <label class="mode-toggle" for="test-mode">
+              <input id="test-mode" type="checkbox" checked>
+              <span>Quick test mode</span>
+            </label>
+            <p class="mode-note" id="mode-note">First reminder in 10 seconds, then every 5 seconds.</p>
+            <button class="notification-button" id="enable-notifications" type="button">Enable browser notifications</button>
+            <p class="notification-note" id="notification-note" aria-live="polite">Optional alerts while Quenchly is open in another tab. Needs browser permission and HTTPS or localhost; background timing may vary.</p>
+          </section>
+
+          <section class="card gradient-card" aria-labelledby="gradient-title">
+            <h2 id="gradient-title">Pick your background</h2>
+            <p class="card-subtitle">Choose a color mood for today.</p>
+            <div class="swatches" role="group" aria-label="Choose a background gradient">
+              <button class="gradient-choice" data-gradient="garden" type="button" aria-label="Garden gradient" aria-pressed="true"></button>
+              <button class="gradient-choice" data-gradient="ocean" type="button" aria-label="Ocean gradient" aria-pressed="false"></button>
+              <button class="gradient-choice" data-gradient="sunset" type="button" aria-label="Sunset gradient" aria-pressed="false"></button>
+              <button class="gradient-choice" data-gradient="lavender" type="button" aria-label="Lavender gradient" aria-pressed="false"></button>
+              <button class="gradient-choice" data-gradient="rose" type="button" aria-label="Rose gradient" aria-pressed="false"></button>
+              <button class="gradient-choice" data-gradient="citrus" type="button" aria-label="Citrus gradient" aria-pressed="false"></button>
+              <button class="gradient-choice" data-gradient="coastal" type="button" aria-label="Coastal gradient" aria-pressed="false"></button>
+              <button class="gradient-choice" data-gradient="meadow" type="button" aria-label="Meadow gradient" aria-pressed="false"></button>
+              <button class="gradient-choice" data-gradient="berry" type="button" aria-label="Berry gradient" aria-pressed="false"></button>
+            </div>
+          </section>
+        </div>
+      </div>
+      <p class="footer-note">Your reminders stay in this page, and you can always close or snooze them. A tiny cup is whatever feels right for you.</p>
+    </main>
+
+    <div class="modal-backdrop" id="reminder-backdrop" hidden>
+      <section class="reminder-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-copy">
+        <button class="close-button" id="close-reminder" type="button" aria-label="Close reminder">×</button>
+        <div class="water-mark" aria-hidden="true">💧</div>
+        <p class="eyebrow">A moment for you</p>
+        <h2 id="modal-title">Time for a tiny sip?</h2>
+        <p id="modal-copy">Your body does a lot for you. If you'd like, have a little water and mark it here.</p>
+        <button class="add-button reminder-add" id="modal-add-cup" type="button">I drank one tiny cup of water</button>
+        <button class="later-button" id="remind-later" type="button">Not right now — remind me later</button>
+      </section>
+    </div>
+
+    <script>
+      (() => {
+        const GOAL = 15;
+        const TEST_FIRST_MS = 10_000;
+        const TEST_REPEAT_MS = 5_000;
+        const EVERYDAY_MS = 61 * 60 * 1000;
+        const STORAGE_KEY = "a-little-water-state";
+        const gradients = {
+          garden: "linear-gradient(135deg, #d8f0db 0%, #f5edce 52%, #f8dccc 100%)",
+          ocean: "linear-gradient(135deg, #ccece9 0%, #d9e7fa 55%, #efe0f5 100%)",
+          sunset: "linear-gradient(135deg, #ffe3b8 0%, #f8d3c7 55%, #eedcf0 100%)",
+          lavender: "linear-gradient(135deg, #e6ddfa 0%, #dce8f6 55%, #d7eee8 100%)",
+          rose: "linear-gradient(135deg, #f9dbe2 0%, #f7e3cf 55%, #f3d9ec 100%)",
+          citrus: "linear-gradient(135deg, #edf2c5 0%, #fff0c5 55%, #f5d9bb 100%)",
+          coastal: "linear-gradient(135deg, #cde7f2 0%, #ccece8 55%, #e3e9f8 100%)",
+          meadow: "linear-gradient(135deg, #d7edce 0%, #e7edcc 55%, #f4e3c9 100%)",
+          berry: "linear-gradient(135deg, #e8d8f2 0%, #f2d9e6 55%, #d8e6f4 100%)"
+        };
+        const dateKey = (date = new Date()) =>
+          `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+        const today = dateKey();
+        const todayLabel = document.getElementById("today-label");
+        const countPill = document.getElementById("count-pill");
+        const cupGrid = document.getElementById("cup-grid");
+        const progressTrack = document.getElementById("progress-track");
+        const progressFill = document.getElementById("progress-fill");
+        const progressCaption = document.getElementById("progress-caption");
+        const addCupButton = document.getElementById("add-cup");
+        const testModeInput = document.getElementById("test-mode");
+        const timerLabel = document.getElementById("timer");
+        const reminderState = document.getElementById("reminder-state");
+        const modeNote = document.getElementById("mode-note");
+        const notificationButton = document.getElementById("enable-notifications");
+        const notificationNote = document.getElementById("notification-note");
+        const backdrop = document.getElementById("reminder-backdrop");
+        const modalAddCup = document.getElementById("modal-add-cup");
+        const closeReminder = document.getElementById("close-reminder");
+        const remindLater = document.getElementById("remind-later");
+        let state = loadState();
+        let reminderDueAt = Date.now() + (state.testMode ? TEST_FIRST_MS : EVERYDAY_MS);
+        let reminderOpen = false;
+        let previousFocus = null;
+        let intervalId;
+
+        function loadState() {
+          try {
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+            return {
+              date: today,
+              cups: saved.date === today && Number.isInteger(saved.cups) ? Math.min(GOAL, Math.max(0, saved.cups)) : 0,
+              gradient: Object.hasOwn(gradients, saved.gradient) ? saved.gradient : "garden",
+              testMode: typeof saved.testMode === "boolean" ? saved.testMode : true
+            };
+          } catch (error) {
+            console.error("Could not read saved hydration progress.", error);
+            return { date: today, cups: 0, gradient: "garden", testMode: true };
+          }
+        }
+
+        function saveState() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (error) {
+            console.error("Could not save hydration progress.", error);
+          }
+        }
+
+        function renderProgress() {
+          const cups = Array.from({ length: GOAL }, (_, index) =>
+            `<span class="cup${index < state.cups ? " filled" : ""}" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="cup-water" d="M7.1 12.5h9.8l-.5 5.2H7.6z"></path><path class="cup-outline" d="M5.5 3.5h13l-1.1 16h-10z"></path></svg></span>`
+          ).join("");
+          cupGrid.innerHTML = cups;
+          cupGrid.setAttribute("aria-label", `${state.cups} of ${GOAL} cups logged`);
+          countPill.textContent = `${state.cups} of ${GOAL} cups`;
+          const percentage = (state.cups / GOAL) * 100;
+          progressFill.style.width = `${percentage}%`;
+          progressTrack.setAttribute("aria-valuenow", state.cups);
+          progressCaption.textContent = state.cups === GOAL
+            ? "You reached your goal — lovely work!"
+            : state.cups === 0 ? "Just getting started" : `${GOAL - state.cups} more to your goal`;
+          addCupButton.disabled = state.cups >= GOAL;
+          modalAddCup.disabled = state.cups >= GOAL;
+          addCupButton.innerHTML = state.cups >= GOAL
+            ? "Today's goal is complete — lovely work!"
+            : "＋ I drank one tiny cup of water";
+        }
+
+        function addCup() {
+          if (state.cups >= GOAL) return;
+          state.cups += 1;
+          saveState();
+          renderProgress();
+          if (reminderOpen) hideReminder();
+        }
+
+        function applyGradient(name) {
+          state.gradient = name;
+          document.documentElement.style.setProperty("--page-gradient", gradients[name]);
+          document.querySelectorAll(".gradient-choice").forEach((button) => {
+            button.setAttribute("aria-pressed", String(button.dataset.gradient === name));
+          });
+          saveState();
+        }
+
+        function setReminderMode(isTestMode) {
+          state.testMode = isTestMode;
+          reminderDueAt = Date.now() + (isTestMode ? TEST_FIRST_MS : EVERYDAY_MS);
+          modeNote.textContent = isTestMode
+            ? "First reminder in 10 seconds, then every 5 seconds."
+            : "A gentle reminder every 1 hour and 1 minute.";
+          saveState();
+          updateTimer();
+        }
+
+        function showReminder() {
+          reminderOpen = true;
+          previousFocus = document.activeElement;
+          backdrop.hidden = false;
+          closeReminder.focus();
+        }
+
+        function updateNotificationControls() {
+          if (!("Notification" in window)) {
+            notificationButton.disabled = true;
+            notificationButton.textContent = "Notifications unavailable";
+            notificationNote.textContent = "Notifications aren't supported here. Try a supported browser on HTTPS or localhost.";
+          } else if (Notification.permission === "granted") {
+            notificationButton.disabled = true;
+            notificationButton.textContent = "Browser notifications enabled";
+            notificationNote.textContent = "You can change this permission in your browser settings.";
+          } else if (Notification.permission === "denied") {
+            notificationButton.disabled = true;
+            notificationButton.textContent = "Notifications blocked";
+            notificationNote.textContent = "Allow notifications in this site's browser settings. Keep this page open; background alerts may be delayed.";
+          } else {
+            notificationButton.disabled = false;
+            notificationButton.textContent = "Enable browser notifications";
+            notificationNote.textContent = "Optional alerts while Quenchly is open in another tab. Needs browser permission and HTTPS or localhost; background timing may vary.";
+          }
+        }
+
+        async function enableBrowserNotifications() {
+          if (!("Notification" in window)) {
+            updateNotificationControls();
+            return;
+          }
+          try {
+            await Notification.requestPermission();
+            updateNotificationControls();
+          } catch (error) {
+            console.error("Could not request notification permission.", error);
+            notificationNote.textContent = "The browser couldn't request permission. Check this site's browser settings.";
+          }
+        }
+
+        function sendBrowserNotification() {
+          if (!("Notification" in window) || Notification.permission !== "granted" || document.visibilityState === "visible") return;
+          try {
+            const notification = new Notification("Quenchly", {
+              body: "A gentle water reminder: take a tiny sip when you're ready.",
+              tag: "quenchly-water-reminder",
+              renotify: false
+            });
+            notification.addEventListener("click", () => {
+              window.focus();
+              notification.close();
+            }, { once: true });
+          } catch (error) {
+            console.error("Could not show a browser notification.", error);
+            notificationNote.textContent = "The browser couldn't show a notification. Check this site's browser settings.";
+          }
+        }
+
+        function hideReminder() {
+          if (!reminderOpen) return;
+          reminderOpen = false;
+          backdrop.hidden = true;
+          if (previousFocus && typeof previousFocus.focus === "function") previousFocus.focus();
+          reminderDueAt = Date.now() + (state.testMode ? TEST_REPEAT_MS : EVERYDAY_MS);
+          updateTimer();
+        }
+
+        function updateTimer() {
+          const currentDate = dateKey();
+          if (state.date !== currentDate) {
+            state.date = currentDate;
+            state.cups = 0;
+            saveState();
+            renderProgress();
+            todayLabel.textContent = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(new Date());
+          }
+          if (reminderOpen) {
+            timerLabel.textContent = "00:00";
+            reminderState.textContent = "Your gentle nudge is here";
+            return;
+          }
+          const remaining = Math.max(0, reminderDueAt - Date.now());
+          const seconds = Math.ceil(remaining / 1000);
+          const minutes = Math.floor(seconds / 60);
+          const restSeconds = seconds % 60;
+          timerLabel.textContent = `${String(minutes).padStart(2, "0")}:${String(restSeconds).padStart(2, "0")}`;
+          reminderState.textContent = "Reminders are on";
+          if (remaining === 0) {
+            sendBrowserNotification();
+            showReminder();
+            timerLabel.textContent = "00:00";
+          }
+        }
+
+        todayLabel.textContent = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(new Date());
+        testModeInput.checked = state.testMode;
+        renderProgress();
+        applyGradient(state.gradient);
+        modeNote.textContent = state.testMode
+          ? "First reminder in 10 seconds, then every 5 seconds."
+          : "A gentle reminder every 1 hour and 1 minute.";
+        updateNotificationControls();
+
+        addCupButton.addEventListener("click", addCup);
+        modalAddCup.addEventListener("click", addCup);
+        closeReminder.addEventListener("click", hideReminder);
+        remindLater.addEventListener("click", hideReminder);
+        backdrop.addEventListener("click", (event) => {
+          if (event.target === backdrop) hideReminder();
+        });
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && reminderOpen) hideReminder();
+        });
+        testModeInput.addEventListener("change", () => setReminderMode(testModeInput.checked));
+        notificationButton.addEventListener("click", enableBrowserNotifications);
+        document.querySelectorAll(".gradient-choice").forEach((button) => {
+          button.addEventListener("click", () => applyGradient(button.dataset.gradient));
+        });
+        updateTimer();
+        intervalId = window.setInterval(updateTimer, 250);
+        window.addEventListener("pagehide", () => window.clearInterval(intervalId), { once: true });
+      })();
+    </script>
+  </body>
+</html>
