@@ -7,7 +7,7 @@ import tkinter as tk
 WORK_SECONDS = 5
 SNOOZE_SECONDS = 10 * 60
 WARNING_SECONDS = 15
-BREAK_SECONDS = 15
+BREAK_SECONDS = 60
 HOTKEY_KEYS = (0x11, 0x10, 0x51)
 GRADIENTS = (
     ("Garden", ("#d8f0db", "#f5edce", "#f8dccc")),
@@ -41,7 +41,10 @@ class BreakTimer:
         self.root = root
         self.timer_id = None
         self.popup = None
+        self.warning_canvas = None
         self.warning_countdown_id = None
+        self.warning_countdown_item = None
+        self.warning_progress_item = None
         self.hotkey_poll_id = None
         self.hotkey_pressed = False
         self.warning_deadline = None
@@ -69,35 +72,109 @@ class BreakTimer:
         self.popup = popup
         popup.title("Time for an eye break")
         popup.resizable(False, False)
+        popup.overrideredirect(True)
         popup.attributes("-topmost", True)
         popup.protocol("WM_DELETE_WINDOW", lambda: None)
 
-        tk.Label(
+        width, height = 460, 380
+        x = (popup.winfo_screenwidth() - width) // 2
+        y = (popup.winfo_screenheight() - height) // 2
+        popup.geometry(f"{width}x{height}+{x}+{y}")
+        canvas = tk.Canvas(
             popup,
-            text="Your break starts soon.\nPress Ctrl+Shift+Q to snooze for 10 minutes.",
-            padx=24,
-            pady=16,
-            justify="center",
-        ).pack()
-        self.warning_label = tk.Label(popup, font=("Segoe UI", 12, "bold"))
-        self.warning_label.pack(pady=(0, 8))
-        tk.Button(popup, text="Snooze 10 minutes", command=self.snooze).pack(
-            pady=(0, 16)
+            width=width,
+            height=height,
+            background="#eff3ea",
+            highlightthickness=0,
+            bd=0,
+        )
+        self.warning_canvas = canvas
+        canvas.pack()
+
+        canvas.create_rectangle(
+            10, 10, width - 10, height - 10,
+            fill="#fffefa", outline="#e1e9de", width=1,
+        )
+        canvas.create_oval(204, 33, 214, 43, fill="#70a67b", outline="")
+        canvas.create_text(
+            230, 38, text="A PAUSE FOR YOUR EYES",
+            fill="#688172", font=("Segoe UI", 9, "bold"),
+        )
+        canvas.create_text(
+            230, 83, text="Time to look away",
+            fill="#263d33", font=("Segoe UI", 22, "bold"),
+        )
+        canvas.create_text(
+            230, 116, text="Your break begins in",
+            fill="#7b897f", font=("Segoe UI", 11),
+        )
+        canvas.create_oval(
+            171, 138, 289, 256, outline="#edf1e9", width=8
+        )
+        self.warning_progress_item = canvas.create_arc(
+            171, 138, 289, 256,
+            start=90, extent=360, style="arc",
+            outline="#79a985", width=8,
+        )
+        self.warning_countdown_item = canvas.create_text(
+            230, 194, text=str(WARNING_SECONDS),
+            fill="#304d3c", font=("Segoe UI", 42, "bold"),
+        )
+        canvas.create_text(
+            230, 229, text="SECONDS",
+            fill="#849187", font=("Segoe UI", 8, "bold"),
         )
 
-        popup.update_idletasks()
-        x = (popup.winfo_screenwidth() - popup.winfo_width()) // 2
-        y = (popup.winfo_screenheight() - popup.winfo_height()) // 2
-        popup.geometry(f"+{x}+{y}")
+        self.draw_warning_button(canvas, "#527d61")
+        canvas.tag_bind("snooze", "<Button-1>", lambda _event: self.snooze())
+        canvas.tag_bind(
+            "snooze",
+            "<Enter>",
+            lambda _event: self.draw_warning_button(canvas, "#426d51"),
+        )
+        canvas.tag_bind(
+            "snooze",
+            "<Leave>",
+            lambda _event: self.draw_warning_button(canvas, "#527d61"),
+        )
+        canvas.create_text(
+            230, 348, text="Ctrl  +  Shift  +  Q     ·     snooze for 10 minutes",
+            fill="#839087", font=("Segoe UI", 9),
+        )
+
         self.hotkey_pressed = False
         self.poll_hotkey()
         popup.focus_force()
         self.update_warning_countdown()
 
+    def draw_warning_button(self, canvas, color):
+        canvas.delete("snooze")
+        points = (
+            62, 278, 398, 278, 398, 328, 62, 328,
+        )
+        canvas.create_polygon(
+            *points,
+            smooth=True,
+            splinesteps=24,
+            fill=color,
+            outline="",
+            tags="snooze",
+        )
+        canvas.create_text(
+            230, 303, text="Snooze for 10 minutes",
+            fill="#ffffff", font=("Segoe UI", 11, "bold"), tags="snooze",
+        )
+
     def update_warning_countdown(self):
         self.warning_countdown_id = None
         remaining = max(0, int(self.warning_deadline - time.monotonic() + 0.999))
-        self.warning_label.config(text=f"Break begins in {remaining} seconds")
+        self.warning_canvas.itemconfigure(
+            self.warning_countdown_item, text=str(remaining)
+        )
+        self.warning_canvas.itemconfigure(
+            self.warning_progress_item,
+            extent=-360 * remaining / WARNING_SECONDS,
+        )
         if remaining == 0:
             self.start_break()
         else:
@@ -276,6 +353,9 @@ class BreakTimer:
             self.hotkey_poll_id = None
         self.popup.destroy()
         self.popup = None
+        self.warning_canvas = None
+        self.warning_countdown_item = None
+        self.warning_progress_item = None
 
 
 def main():
