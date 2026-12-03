@@ -4,10 +4,11 @@ import time
 import tkinter as tk
 
 
-WORK_SECONDS = 5
-SNOOZE_SECONDS = 10 * 60
-WARNING_SECONDS = 15
-BREAK_SECONDS = 60
+# Timer durations (in seconds)
+WORK_SECONDS = 60 * 60      # 1 hour (3600 seconds)
+SNOOZE_SECONDS = 10 * 60    # 10 minutes (600 seconds)
+WARNING_SECONDS = 15        # 15 seconds before break
+BREAK_SECONDS = 60          # 1 minute (60 seconds)
 HOTKEY_KEYS = (0x11, 0x10, 0x51)
 GRADIENTS = (
     ("Garden", ("#d8f0db", "#f5edce", "#f8dccc")),
