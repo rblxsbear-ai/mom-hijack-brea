@@ -70,7 +70,7 @@ class BreakTimer:
 
         popup = tk.Toplevel(self.root)
         self.popup = popup
-        popup.title("Time for an eye break")
+        popup.title("Break Time!")
         popup.resizable(False, False)
         popup.overrideredirect(True)
         popup.attributes("-topmost", True)
@@ -91,21 +91,22 @@ class BreakTimer:
         self.warning_canvas = canvas
         canvas.pack()
 
-        canvas.create_rectangle(
-            10, 10, width - 10, height - 10,
-            fill="#fffefa", outline="#e1e9de", width=1,
-        )
+        colors = GRADIENTS[self.gradient_index][1]
+        for y in range(0, height, 3):
+            color = interpolate_color(colors, (y + 1.5) / height)
+            canvas.create_rectangle(0, y, width, y + 3, fill=color, width=0)
+
         canvas.create_oval(204, 33, 214, 43, fill="#70a67b", outline="")
         canvas.create_text(
             230, 38, text="A PAUSE FOR YOUR EYES",
             fill="#688172", font=("Segoe UI", 9, "bold"),
         )
         canvas.create_text(
-            230, 83, text="Time to look away",
+            230, 83, text="Break Time!",
             fill="#263d33", font=("Segoe UI", 22, "bold"),
         )
         canvas.create_text(
-            230, 116, text="Your break begins in",
+            230, 116, text="Give your eyes a moment to rest",
             fill="#7b897f", font=("Segoe UI", 11),
         )
         canvas.create_oval(
